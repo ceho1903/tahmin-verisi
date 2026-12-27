@@ -1,0 +1,37 @@
+name: Veri topla
+
+on:
+  schedule:
+    # Her 6 saatte bir (UTC). Turkiye saatiyle 03:00, 09:00, 15:00, 21:00.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Veriyi topla
+        run: python veri_topla.py
+
+      - name: Degisiklik varsa kaydet
+        run: |
+          git config user.name "veri-botu"
+          git config user.email "veri-botu@users.noreply.github.com"
+          git add veri/espn.json
+          if git diff --staged --quiet; then
+            echo "Yeni veri yok."
+          else
+            git commit -m "veri: $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
